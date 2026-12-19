@@ -198,6 +198,76 @@ void saveData() {
 }
 
 
+// ===== YUMNA: LOAD PARKING AND WAITING DATA =====
+void loadData() {
+    initLot();
+
+    front = 0;
+    waitCount = 0;
+    nextTicket = 1;
+
+    ifstream parkedFile("parked.txt");
+    ifstream waitingFile("waiting.txt");
+
+    // Load parked vehicles
+    if (parkedFile) {
+        int level, slot, ticketNo;
+        char plate[15], type;
+        long entryMin;
+
+        while (parkedFile >> level) {
+            parkedFile.ignore(1, ',');
+
+            if (!(parkedFile >> slot)) break;
+            parkedFile.ignore(1, ',');
+
+            if (!(parkedFile >> ticketNo)) break;
+            parkedFile.ignore(1, ',');
+
+            parkedFile.getline(plate, 15, ',');
+
+            if (!parkedFile.get(type)) break;
+            parkedFile.ignore(1, ',');
+
+            if (!(parkedFile >> entryMin)) break;
+            parkedFile.ignore(1000, '\n');
+
+            if (level >= 0 && level < LEVELS &&
+                slot >= 0 && slot < SLOTS) {
+
+                lot[level][slot].occupied = true;
+                lot[level][slot].ticketNo = ticketNo;
+                strcpy(lot[level][slot].plate, plate);
+                lot[level][slot].type = type;
+                lot[level][slot].entryMin = entryMin;
+
+                if (ticketNo >= nextTicket)
+                    nextTicket = ticketNo + 1;
+            }
+        }
+
+        parkedFile.close();
+    }
+
+    // Load waiting vehicles
+    if (waitingFile) {
+        char plate[15], type;
+
+        while (waitingFile.getline(plate, 15, ',')) {
+            if (!waitingFile.get(type)) break;
+            waitingFile.ignore(1000, '\n');
+
+            if (waitCount < MAX_WAIT) {
+                enqueue(plate, type);
+            }
+        }
+
+        waitingFile.close();
+    }
+
+    cout << "Parking and waiting data loaded successfully!\n";
+}
+
 int main() {
    
 }
