@@ -65,7 +65,7 @@ void initLot() {
     }
 }
 
-bool findFreeSlot(int &level, int &slot) {
+bool findFreeSlot(int &level, int &slot) { //& lets the function change your variable, not a copy
     for (int l = 0; l < LEVELS; l++) {
         for (int s = 0; s < SLOTS; s++) {
             if (!lot[l][s].occupied) {
@@ -78,16 +78,33 @@ bool findFreeSlot(int &level, int &slot) {
     return false;                // lot is full
 }
 
+bool findVehicle(const char plate[], int &level, int &slot) {
+    for (int l = 0; l < LEVELS; l++) {
+        for (int s = 0; s < SLOTS; s++) {
+            if (lot[l][s].occupied && strcmp(lot[l][s].plate, plate) == 0) {
+                level = l;
+                slot = s;
+                return true;     // found it
+            }
+        }
+    }
+    return false;                // plate is not in the lot
+}
+
 int main() {
     initLot();
+    strcpy(lot[1][3].plate, "ABC123");   // pretend a car is here
+    lot[1][3].occupied = true;
+
     int level, slot;
-    if (findFreeSlot(level, slot))
+    if (findVehicle("ABC123", level, slot))
         cout << level << " " << slot << endl;
     else
-        cout << "Full" << endl;
+        cout << "Not found" << endl;
 
-    lot[0][0].occupied = true;     // pretend slot 0,0 is taken
-    if (findFreeSlot(level, slot))
+    if (findVehicle("XYZ999", level, slot))
         cout << level << " " << slot << endl;
+    else
+        cout << "Not found" << endl;
     return 0;
 }
