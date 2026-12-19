@@ -30,7 +30,7 @@ Ticket lot[LEVELS][SLOTS];
 Waiting waitList[MAX_WAIT];
 int front = 0, waitCount = 0;
 
-// ===== MARYAM: calculateFee =====
+// ===== MARYAM: slots and queue =====
 int calculateFee(long minutes, char type) {
     int rate = CAR_RATE;
     int cap = CAR_CAP;
@@ -53,8 +53,6 @@ int calculateFee(long minutes, char type) {
     return days * cap + lastPart;
 }
 
-// ===== MARYAM: slots and queue =====
-
 void initLot() {
     for (int l = 0; l < LEVELS; l++) {
         for (int s = 0; s < SLOTS; s++) {
@@ -67,9 +65,29 @@ void initLot() {
     }
 }
 
+bool findFreeSlot(int &level, int &slot) {
+    for (int l = 0; l < LEVELS; l++) {
+        for (int s = 0; s < SLOTS; s++) {
+            if (!lot[l][s].occupied) {
+                level = l;
+                slot = s;
+                return true;     // found one, stop here
+            }
+        }
+    }
+    return false;                // lot is full
+}
+
 int main() {
     initLot();
-    cout << lot[0][0].occupied << endl;
-    cout << lot[2][9].occupied << endl;
+    int level, slot;
+    if (findFreeSlot(level, slot))
+        cout << level << " " << slot << endl;
+    else
+        cout << "Full" << endl;
+
+    lot[0][0].occupied = true;     // pretend slot 0,0 is taken
+    if (findFreeSlot(level, slot))
+        cout << level << " " << slot << endl;
     return 0;
 }
