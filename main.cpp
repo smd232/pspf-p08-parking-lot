@@ -151,7 +151,7 @@ void showOccupancy() {
             }
         }
 
-        cout << "\nLevel " << l + 1 << endl;
+        cout << "\nLevel " << l << endl;
         cout << "Occupied slots: " << occupied << endl;
         cout << "Free slots: " << freeSlots << endl;
         cout << "Total slots: " << SLOTS << endl;
@@ -193,8 +193,6 @@ void saveData() {
 
     parkedFile.close();
     waitingFile.close();
-
-    cout << "Parking and waiting data saved successfully!\n";
 }
 
 
@@ -264,10 +262,7 @@ void loadData() {
 
         waitingFile.close();
     }
-
-    cout << "Parking and waiting data loaded successfully!\n";
 }
-
 int main() {
    
 }
