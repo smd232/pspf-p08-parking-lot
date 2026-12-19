@@ -30,6 +30,7 @@ Ticket lot[LEVELS][SLOTS];
 Waiting waitList[MAX_WAIT];
 int front = 0, waitCount = 0;
 
+// ===== MARYAM: calculateFee =====
 int calculateFee(long minutes, char type) {
     int rate = CAR_RATE;
     int cap = CAR_CAP;
@@ -52,6 +53,23 @@ int calculateFee(long minutes, char type) {
     return days * cap + lastPart;
 }
 
+// ===== MARYAM: slots and queue =====
+
+void initLot() {
+    for (int l = 0; l < LEVELS; l++) {
+        for (int s = 0; s < SLOTS; s++) {
+            lot[l][s].occupied = false;
+            lot[l][s].ticketNo = 0;
+            lot[l][s].plate[0] = '\0';
+            lot[l][s].type = ' ';
+            lot[l][s].entryMin = 0;
+        }
+    }
+}
+
 int main() {
+    initLot();
+    cout << lot[0][0].occupied << endl;
+    cout << lot[2][9].occupied << endl;
     return 0;
 }
