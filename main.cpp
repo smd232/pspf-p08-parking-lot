@@ -133,12 +133,5 @@ bool dequeue(Waiting &w) {
 }
 
 int main() {
-    enqueue("AAA111", 'C');
-    enqueue("BBB222", 'B');
-
-    Waiting w;
-    if (dequeue(w)) cout << w.plate << endl;
-    if (dequeue(w)) cout << w.plate << endl;
-    if (!dequeue(w)) cout << "Empty" << endl;
-    return 0;
+   
 }
