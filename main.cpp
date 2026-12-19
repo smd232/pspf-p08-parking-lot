@@ -109,14 +109,36 @@ bool parkVehicle(const char plate[], char type, long entryMin) {
     return true;
 }
 
-int main() {
-    initLot();
-    parkVehicle("ABC123", 'C', 540);
-    parkVehicle("BIKE55", 'B', 600);
+bool enqueue(const char plate[], char type) {
+    if (waitCount == MAX_WAIT)
+        return false;                         // line is full
 
-    int level, slot;
-    if (findVehicle("BIKE55", level, slot))
-        cout << level << " " << slot << " ticket "
-             << lot[level][slot].ticketNo << endl;
+    int pos = (front + waitCount) % MAX_WAIT; // first empty place at the back
+    strncpy(waitList[pos].plate, plate, 14);
+    waitList[pos].plate[14] = '\0';
+    waitList[pos].type = type;
+
+    waitCount++;
+    return true;
+}
+
+bool dequeue(Waiting &w) {
+    if (waitCount == 0)
+        return false;                         // nobody is waiting
+
+    w = waitList[front];                      // copy the first vehicle out
+    front = (front + 1) % MAX_WAIT;           // move the front forward
+    waitCount--;
+    return true;
+}
+
+int main() {
+    enqueue("AAA111", 'C');
+    enqueue("BBB222", 'B');
+
+    Waiting w;
+    if (dequeue(w)) cout << w.plate << endl;
+    if (dequeue(w)) cout << w.plate << endl;
+    if (!dequeue(w)) cout << "Empty" << endl;
     return 0;
 }
