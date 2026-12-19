@@ -132,6 +132,34 @@ bool dequeue(Waiting &w) {
     return true;
 }
 
+// ===== YUMNA: SHOW PARKING OCCUPANCY =====
+void showOccupancy() {
+    int occupied, freeSlots;
+
+    cout << "\n===== PARKING LOT OCCUPANCY =====\n";
+
+    for (int l = 0; l < LEVELS; l++) {
+        occupied = 0;
+        freeSlots = 0;
+
+        for (int s = 0; s < SLOTS; s++) {
+            if (lot[l][s].occupied) {
+                occupied++;
+            }
+            else {
+                freeSlots++;
+            }
+        }
+
+        cout << "\nLevel " << l + 1 << endl;
+        cout << "Occupied slots: " << occupied << endl;
+        cout << "Free slots: " << freeSlots << endl;
+        cout << "Total slots: " << SLOTS << endl;
+    }
+}
+
+
+
 int main() {
    
 }
