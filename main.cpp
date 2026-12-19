@@ -159,6 +159,44 @@ void showOccupancy() {
 }
 
 
+// ===== YUMNA: SAVE PARKING AND WAITING DATA =====
+void saveData() {
+    ofstream parkedFile("parked.txt");
+    ofstream waitingFile("waiting.txt");
+
+    if (!parkedFile || !waitingFile) {
+        cout << "Error opening files for saving data!\n";
+        return;
+    }
+
+    // Save all occupied parking slots
+    for (int l = 0; l < LEVELS; l++) {
+        for (int s = 0; s < SLOTS; s++) {
+            if (lot[l][s].occupied) {
+                parkedFile << l << ","
+                           << s << ","
+                           << lot[l][s].ticketNo << ","
+                           << lot[l][s].plate << ","
+                           << lot[l][s].type << ","
+                           << lot[l][s].entryMin << endl;
+            }
+        }
+    }
+
+    // Save waiting vehicles in FIFO order
+    for (int i = 0; i < waitCount; i++) {
+        int pos = (front + i) % MAX_WAIT;
+
+        waitingFile << waitList[pos].plate << ","
+                    << waitList[pos].type << endl;
+    }
+
+    parkedFile.close();
+    waitingFile.close();
+
+    cout << "Parking and waiting data saved successfully!\n";
+}
+
 
 int main() {
    
