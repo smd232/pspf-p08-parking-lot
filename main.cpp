@@ -263,6 +263,95 @@ void loadData() {
         waitingFile.close();
     }
 }
+
+
+// ===== YUMNA: VEHICLE EXIT =====
+void exitVehicle() {
+    char plate[15];
+    int level, slot;
+    long exitMin;
+
+    cout << "\nEnter vehicle registration number: ";
+    cin >> plate;
+
+    // Find the vehicle in the parking lot
+    if (!findVehicle(plate, level, slot)) {
+        cout << "Vehicle not found in the parking lot!\n";
+        return;
+    }
+
+    // Ask for exit time
+    cout << "Enter exit time in minutes: ";
+    cin >> exitMin;
+
+    long entryMin = lot[level][slot].entryMin;
+
+    // Validate exit time
+    if (exitMin < entryMin) {
+        cout << "Invalid exit time! Exit cannot be before entry.\n";
+        return;
+    }
+
+    // Calculate parking duration and fee
+    long duration = exitMin - entryMin;
+    char type = lot[level][slot].type;
+    int fee = calculateFee(duration, type);
+    int ticketNo = lot[level][slot].ticketNo;
+
+    // Display bill
+    cout << "\n========== PARKING BILL ==========\n";
+    cout << "Ticket Number: " << ticketNo << endl;
+    cout << "Vehicle Number: " << plate << endl;
+    cout << "Vehicle Type: " << type << endl;
+    cout << "Parking Duration: " << duration << " minutes\n";
+    cout << "Total Bill: Rs. " << fee << endl;
+    cout << "==================================\n";
+
+    // Save completed record in history.txt
+    ofstream historyFile("history.txt", ios::app);
+
+    if (!historyFile) {
+        cout << "Error saving parking history!\n";
+        return;
+    }
+
+    historyFile << ticketNo << ","
+                << plate << ","
+                << type << ","
+                << entryMin << ","
+                << exitMin << ","
+                << fee << endl;
+
+    historyFile.close();
+
+    // Free the parking slot
+    lot[level][slot].occupied = false;
+    lot[level][slot].ticketNo = 0;
+    lot[level][slot].plate[0] = '\0';
+    lot[level][slot].type = ' ';
+    lot[level][slot].entryMin = 0;
+
+    cout << "\nParking slot released successfully!\n";
+
+    // Give the freed slot to the first waiting vehicle
+    Waiting w;
+
+    if (dequeue(w)) {
+        lot[level][slot].occupied = true;
+        lot[level][slot].ticketNo = nextTicket++;
+        strcpy(lot[level][slot].plate, w.plate);
+        lot[level][slot].type = w.type;
+        lot[level][slot].entryMin = exitMin;
+
+        cout << "Waiting vehicle " << w.plate
+             << " assigned to Level " << level + 1
+             << ", Slot " << slot + 1 << endl;
+    }
+
+    // Save updated parking and waiting information
+    saveData();
+}
+
 int main() {
    
 }
