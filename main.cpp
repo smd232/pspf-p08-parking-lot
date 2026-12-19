@@ -28,7 +28,9 @@ struct Waiting {
 
 Ticket lot[LEVELS][SLOTS];
 Waiting waitList[MAX_WAIT];
+
 int front = 0, waitCount = 0;
+int nextTicket = 1;     // number given to the next ticket
 
 // ===== MARYAM: slots and queue =====
 int calculateFee(long minutes, char type) {
@@ -91,20 +93,30 @@ bool findVehicle(const char plate[], int &level, int &slot) {
     return false;                // plate is not in the lot
 }
 
+bool parkVehicle(const char plate[], char type, long entryMin) {
+    int level, slot;
+    if (!findFreeSlot(level, slot))
+        return false;                    // lot is full
+
+    lot[level][slot].occupied = true;
+    lot[level][slot].ticketNo = nextTicket;
+    strncpy(lot[level][slot].plate, plate, 14);
+    lot[level][slot].plate[14] = '\0';
+    lot[level][slot].type = type;
+    lot[level][slot].entryMin = entryMin;
+
+    nextTicket++;                        // next car gets a new number
+    return true;
+}
+
 int main() {
     initLot();
-    strcpy(lot[1][3].plate, "ABC123");   // pretend a car is here
-    lot[1][3].occupied = true;
+    parkVehicle("ABC123", 'C', 540);
+    parkVehicle("BIKE55", 'B', 600);
 
     int level, slot;
-    if (findVehicle("ABC123", level, slot))
-        cout << level << " " << slot << endl;
-    else
-        cout << "Not found" << endl;
-
-    if (findVehicle("XYZ999", level, slot))
-        cout << level << " " << slot << endl;
-    else
-        cout << "Not found" << endl;
+    if (findVehicle("BIKE55", level, slot))
+        cout << level << " " << slot << " ticket "
+             << lot[level][slot].ticketNo << endl;
     return 0;
 }
