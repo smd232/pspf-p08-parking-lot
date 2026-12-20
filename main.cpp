@@ -1,6 +1,7 @@
 #include <iostream>
 #include <fstream>
 #include <cstring>
+#include <cctype>
 using namespace std;
 
 const int LEVELS = 3;
@@ -266,30 +267,21 @@ void loadData() {
 
 
 // ===== YUMNA: VEHICLE EXIT =====
-void exitVehicle() {
-    char plate[15];
+bool exitVehicle(const char plate[], long exitMin) {
     int level, slot;
-    long exitMin;
-
-    cout << "\nEnter vehicle registration number: ";
-    cin >> plate;
 
     // Find the vehicle in the parking lot
     if (!findVehicle(plate, level, slot)) {
         cout << "Vehicle not found in the parking lot!\n";
-        return;
+        return false;
     }
-
-    // Ask for exit time
-    cout << "Enter exit time in minutes: ";
-    cin >> exitMin;
 
     long entryMin = lot[level][slot].entryMin;
 
     // Validate exit time
     if (exitMin < entryMin) {
         cout << "Invalid exit time! Exit cannot be before entry.\n";
-        return;
+        return false;
     }
 
     // Calculate parking duration and fee
@@ -309,22 +301,19 @@ void exitVehicle() {
 
     // Save completed record in history.txt
     ofstream historyFile("history.txt", ios::app);
-
-    if (!historyFile) {
+    if (historyFile) {
+        historyFile << ticketNo << ","
+                    << plate << ","
+                    << type << ","
+                    << entryMin << ","
+                    << exitMin << ","
+                    << fee << endl;
+        historyFile.close();
+    } else {
         cout << "Error saving parking history!\n";
-        return;
     }
 
-    historyFile << ticketNo << ","
-                << plate << ","
-                << type << ","
-                << entryMin << ","
-                << exitMin << ","
-                << fee << endl;
-
-    historyFile.close();
-
-    // Free the parking slot
+    // Free the parking slot (always, even if history failed)
     lot[level][slot].occupied = false;
     lot[level][slot].ticketNo = 0;
     lot[level][slot].plate[0] = '\0';
@@ -335,7 +324,6 @@ void exitVehicle() {
 
     // Give the freed slot to the first waiting vehicle
     Waiting w;
-
     if (dequeue(w)) {
         lot[level][slot].occupied = true;
         lot[level][slot].ticketNo = nextTicket++;
@@ -344,14 +332,122 @@ void exitVehicle() {
         lot[level][slot].entryMin = exitMin;
 
         cout << "Waiting vehicle " << w.plate
-             << " assigned to Level " << level + 1
-             << ", Slot " << slot + 1 << endl;
+             << " assigned to Level " << level
+             << ", Slot " << slot << endl;
     }
 
-    // Save updated parking and waiting information
-    saveData();
+    return true;
+}
+
+// ===== MARYAM: menu helpers =====
+
+int readInt(const char prompt[], int lo, int hi) {
+    int v;
+    while (true) {
+        cout << prompt;
+        if (cin >> v && v >= lo && v <= hi) {
+            cin.ignore(1000, '\n');
+            return v;
+        }
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Invalid input, try again." << endl;
+    }
+}
+
+void readPlate(char plate[]) {
+    while (true) {
+        cout << "Plate number (max 14 characters): ";
+        cin.getline(plate, 15);
+        if (cin.fail()) {                      // too long
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "Too long, try again." << endl;
+        } else if (strlen(plate) == 0) {
+            cout << "Plate cannot be empty." << endl;
+        } else if (strchr(plate, ',') != NULL) {
+            cout << "Plate cannot contain a comma." << endl;
+        } else {
+            return;
+        }
+    }
+}
+
+char readType() {
+    char t;
+    while (true) {
+        cout << "Vehicle type (C = car, B = bike): ";
+        cin >> t;
+        cin.ignore(1000, '\n');
+        t = toupper(t);
+        if (t == 'C' || t == 'B') return t;
+        cout << "Only C or B allowed." << endl;
+    }
+}
+
+long readTime() {
+    int day = readInt("Day number (0 or more): ", 0, 100000);
+    int hour = readInt("Hour (0-23): ", 0, 23);
+    int min = readInt("Minute (0-59): ", 0, 59);
+    return (long)day * 1440 + hour * 60 + min;
+}
+
+bool plateExists(const char plate[]) {
+    int l, s;
+    if (findVehicle(plate, l, s)) return true;     // already parked?
+    for (int i = 0; i < waitCount; i++) {          // already waiting?
+        int pos = (front + i) % MAX_WAIT;
+        if (strcmp(waitList[pos].plate, plate) == 0) return true;
+    }
+    return false;
 }
 
 int main() {
-   
+    loadData();
+
+    int choice;
+    do {
+        cout << "\n===== PARKING LOT =====" << endl;
+        cout << "1. Vehicle entry" << endl;
+        cout << "2. Vehicle exit" << endl;
+        cout << "3. Show occupancy" << endl;
+        cout << "4. Quit" << endl;
+        choice = readInt("Choose (1-4): ", 1, 4);
+
+        if (choice == 1) {
+            char plate[15];
+            readPlate(plate);
+            if (plateExists(plate)) {
+                cout << "This vehicle is already parked or waiting." << endl;
+            } else {
+                char type = readType();
+                long entry = readTime();
+                if (parkVehicle(plate, type, entry)) {
+                    int l, s;
+                    findVehicle(plate, l, s);
+                    cout << "Parked at level " << l << ", slot " << s
+                         << ", ticket " << lot[l][s].ticketNo << endl;
+                } else if (enqueue(plate, type)) {
+                    cout << "Lot full. Added to the waiting list." << endl;
+                } else {
+                    cout << "No space: lot and waiting list are full." << endl;
+                }
+                saveData();
+            }
+        }
+        else if (choice == 2) {
+            char plate[15];
+            readPlate(plate);
+            long exitTime = readTime();
+            exitVehicle(plate, exitTime);   // prints its own errors
+            saveData();
+        }
+        else if (choice == 3) {
+            showOccupancy();
+        }
+    } while (choice != 4);
+
+    saveData();
+    cout << "Goodbye!" << endl;
+    return 0;
 }
